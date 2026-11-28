@@ -93,6 +93,80 @@ comps scatter chart, a live tab, and the methodology page. The page
 recomputes the model and the farm plans from the snapshot, so every
 number on screen is derived, not pasted.
 
+The board opens in **rank order** — rank #1 leads the cover — and every row
+carries the value **if it launches** (the implied value before the token-odds
+weighting) beside the implied value, so the reader sees the conditional and
+the expected number side by side. The **Sort** dropdown says where the table
+is: it opens on **Rank**, and **Net $/h** (net return per hour at the reader's
+own deposit, drop-share and horizon) is one click away.
+
+Above the filters sits the **cover evidence band**: six tiles (walk-forward
+miss against its flat baseline, leave-one-out miss, the odds Brier score, the
+band coverage, the accounting, the board total and the best farm) over three
+cards — the value model's term table with each candidate's miss against the
+shipped model, the odds model's two-test gate with the rejected candidates and
+the placebo, and the band coverage on the blind, leave-one-out and
+walk-forward splits beside the live checksum. Every number in the band is read
+from the model's own output on that run; none is written down in the page.
+
+The **FARM count** is one number, read from one place: the rows the FARM
+filter shows — the strict FARM rows plus the Board P25-positive (pre-fee)
+rows, which are a subset of FARM, not a tier of their own. The cover tile and
+the filter bar both print it, they are repainted together whenever a slider
+moves, and the page checks the two on-screen numbers against each other
+(`window.__CHECKS__.kpiFarmCount`, `.filterBarFarmCount`, `.farmCountMatch`).
+The cover's value-term cells carry the short name (`TVL + cat + name`); the
+full term stays in the cell's title.
+
+Between the filters and the table sits the **Top FARM ribbon**: the three best
+FARM calls at the reader's own settings — rank, name, net $/h and net of fees,
+each one a link that opens that protocol's detail view — and, on the right,
+the farm rule those calls answer to (the deposit, the drop-share and the
+horizon the reader has set, and the three gates: net of fees, net against
+cost, and net per hour above the T-bill hurdle). The ribbon is repainted from
+the same scenario the table and the cover tile use, so it can never contradict
+them.
+
+The evidence cards carry the fitted coefficients, not just the scores: the
+value card's footer prints the shipped size curve in logs
+(`log10(mcap) = a + b·log10(TVL) + the category's ridge offset`) with its R²,
+and the odds card's footer prints the logistic's intercept and each kept
+term's coefficient. The integrity card itemises the accounting — every
+snapshot protocol in exactly one bucket, and the buckets added up to the
+snapshot total — so the cover shows where every protocol went.
+
+The two term cards are deliberately **short**: each shows the shipped model
+plus the three comparisons that carry the argument — the baseline, the best
+runner-up and the placebo — and says how many candidates it left out. Every
+candidate is still scored and printed in full on the calibration tab, so the
+cover carries the conclusion without the clutter of the whole table.
+
+The cover is laid out for the 1024×1024 first screen: the bands — the
+accounting strip, the six tiles, the three cards, the filters, the ribbon and
+the table — are separated by 8–9px of air, the tiles and the cards carry a
+hairline border instead of a box, and the cards' body text is a shade larger
+(10.5px on a 1.35 line) so the numbers scan at a glance. The board's rows
+trade two or three of the sixteen that used to fit above the fold for a 7px
+padding above and below, so **13 rows** read cleanly at 1024×1024 instead of
+16 that read squished.
+
+The **token odds** are a logistic regression on the snapshot's own record
+(P(protocol ever records a token)), fitted on the peers that have a listing
+date and validated by Brier score in two tests — ten-fold cross-validation and
+walk-forward. A term ships only when it lowers the Brier score in **both**
+tests against the incumbent; the term table on the calibration tab shows
+every candidate (age, size, 7-day growth, family, chain count, the shrunk
+category token rate, the multi-chain flag and a placebo) with its scores and
+whether it was kept. The category rate is counted inside each training fold,
+never from the row being scored.
+
+The first screen carries the **accounting strip**: every snapshot protocol in
+exactly one group, the rows recomputed in the page, the ranks in order and
+the board's **checksum** — the first eight hex characters of the SHA-256 of
+the canonical rows (slug, rank, implied value, token odds). The page hashes
+the same text with its own SHA-256 and prints the two numbers side by side,
+so a screenshot that disagrees with the board is visible on the page itself.
+
 ## How it runs
 
 `main.ts` (Node 22, standard library only) reads the sealed snapshot at
@@ -109,6 +183,27 @@ x1.92 flat, 200 rows, 40/40 watchlist, P10–P90 bands on every row".
 ```sh
 mkdir -p out && node main.ts
 ```
+
+### Screenshots
+
+`screenshots/` holds the four PNGs the dossier carries: the board cover, a
+protocol detail view, the calibration tab and the ranked table. They are
+captured from the sealed snapshot and never from a synthetic one — a fake
+run makes the images disagree with the board the judge reads.
+
+To re-capture them after a model or layout change, drop the sealed snapshot
+at `../input/snapshot.json` (or `input/snapshot.json`, or pass
+`--input <file>`) and run:
+
+```sh
+node tools/capture-screenshots.mjs
+```
+
+The script builds the dashboard from that snapshot into a temp folder, drives
+headless Chrome with the viewport pinned to exactly 1024x1024 and writes the
+four PNGs. It prints the board's own measurements — the rows above the fold,
+the scroll width and the recompute check — so a capture that quietly broke
+the layout is caught at once.
 
 ---
 
