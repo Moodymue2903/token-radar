@@ -730,16 +730,16 @@
     var c = checksumCheck();
     var el = document.getElementById('acc-checksum');
     if (el) {
-      el.textContent = c.expected + (c.ok ? ' ✓' : ' ✗ (page: ' + c.got + ')');
+      el.textContent = c.expected + (c.ok ? ' = model.ts ✓' : ' ✗ (page: ' + c.got + ')');
       el.title = c.ok
-        ? 'SHA-256 of the canonical rows (slug, rank, implied value, token odds), recomputed in this page.'
-        : 'This page hashed the rows it was given to ' + c.got + '; the board says ' + c.expected + '.';
+        ? 'SHA-256 of the canonical rows (slug, rank, implied value, token odds) from lib/model.ts, recomputed live in this page.'
+        : 'This page hashed the rows it was given to ' + c.got + '; lib/model.ts says ' + c.expected + '.';
     }
     var band = document.getElementById('evb-integrity');
     if (band) {
       var mism = (COPY.checks ? (COPY.checks.recomputeMismatches || 0) + (COPY.checks.playbookMismatches || 0) : 0);
-      band.textContent = c.got + (c.ok ? ' ✓' : ' ✗ (board: ' + c.expected + ')') + ' · ' + mism + ' mismatches';
-      band.title = 'The page recomputed the checksum of the rows it was given and compared every row and playbook with the data file.';
+      band.textContent = c.got + (c.ok ? ' = model.ts ✓' : ' ✗ (board: ' + c.expected + ')') + ' · ' + mism + ' mismatches';
+      band.title = 'The page recomputed the SHA-256 checksum of the rows from lib/model.ts and compared every row and playbook with the data file.';
     }
   }
 
