@@ -244,7 +244,7 @@ class Cdp {
     await shoot('1-board.png', 1024, 1024, 'window.scrollTo(0, 0);');
     await shoot('2-detail.png', 1024, 1024, "document.querySelector('#board-body tr[data-slug]').click();");
     await shoot('3-calibration.png', 1024, 1024, "document.getElementById('d-close') && document.getElementById('d-close').click(); document.querySelector('[data-tab=\"calibration\"]').click(); window.scrollTo(0, 0);");
-    await shoot('4-board-table.png', 1698, 1024, "location.hash = '#/board'; window.scrollTo(0, 0);");
+    await shoot('4-board-table.png', 1440, 1024, "location.hash = '#/board'; window.scrollTo(0, 0);");
 
     ws.close();
   } finally {

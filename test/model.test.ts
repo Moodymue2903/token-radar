@@ -488,3 +488,19 @@ test('the cover shows the fitted coefficients of both models', () => {
   for (const c of coefs) assert.ok(evidence.includes(c + '·'), 'the odds coefficient must be on the cover: ' + c);
   assert.ok(evidence.includes(Math.abs(radar.odds.intercept).toFixed(3)), 'the odds intercept must be on the cover');
 });
+
+test('board rows abbreviate long category/chain labels while keeping full text in title', () => {
+  const protocols = [
+    peer(1), peer(2), peer(3), peer(4), peer(5),
+    preToken(1, {
+      name: 'Alpha Vault',
+      category: 'Risk Curators',
+      chains: ['Ethereum', 'Arbitrum', 'Optimism'],
+    }),
+  ];
+  const radar = buildRadar(snapshotOf(protocols, ['proto-1'])).radar;
+  const rowHtml = (buildDashboard(radar).rowHtml as Record<string, string>)['proto-1']!;
+  assert.ok(rowHtml.includes('>WL<'), 'watchlist badge uses compact WL label');
+  assert.ok(rowHtml.includes('Curator · ETH +2'), 'long category and chains abbreviate cleanly');
+  assert.ok(rowHtml.includes('Risk Curators · Ethereum, Arbitrum, Optimism'), 'full category and chains remain in title tooltip');
+});

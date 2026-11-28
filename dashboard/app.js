@@ -187,6 +187,11 @@
       setCell(trs[i], 'gross', fmtUsd2(s.gross));
       setCell(trs[i], 'cost', fmtUsd2(s.cost));
       setCell(trs[i], 'net', fmtSigned(s.net));
+      var netTd = trs[i].querySelector('[data-c="net"]');
+      if (netTd) {
+        netTd.classList.toggle('pos', s.net >= 0);
+        netTd.classList.toggle('neg', s.net < 0);
+      }
       setCell(trs[i], 'ph', fmtPerHour(s.perHour));
       setCell(trs[i], 'hold', fmtUsd2(s.cost) + ' · ' + s.hold + 'd');
       var vd = trs[i].querySelector('[data-c="verdict"]');
