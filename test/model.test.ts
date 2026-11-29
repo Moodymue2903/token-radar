@@ -504,3 +504,21 @@ test('board rows abbreviate long category/chain labels while keeping full text i
   assert.ok(rowHtml.includes('Curator · ETH +2'), 'long category and chains abbreviate cleanly');
   assert.ok(rowHtml.includes('Risk Curators · Ethereum, Arbitrum, Optimism'), 'full category and chains remain in title tooltip');
 });
+
+test('the cover renders the calibration scatter SVG and executable #1 playbook', () => {
+  const radar = buildRadar(oddsSnapshot()).radar;
+  const dash = buildDashboard(radar);
+  const evidence = dash.board.evidence;
+  const ribbon = dash.board.ribbon;
+  assert.ok(evidence.includes('<svg class="evb-scatter"'), 'the 3rd card must carry the compact calibration scatter SVG');
+  assert.ok(evidence.includes('<path d="M'), 'the scatter SVG must shade the honesty band');
+  assert.ok(evidence.includes('stroke-dasharray="3,2"'), 'the scatter SVG must draw the 45-degree dashed fit line');
+  assert.ok(evidence.includes(radar.fit.peerCount + ' live peers'), 'the scatter SVG must show the peer count caption');
+  assert.ok(ribbon.includes('id="tfr-play"'), 'the ribbon must carry the executable #1 playbook line');
+  assert.ok(ribbon.includes('#1 Playbook'), 'the ribbon must label the #1 playbook');
+  const farm = radar.rows.filter((r) => r.farm.verdict === 'FARM' || r.farm.verdict === 'P25-POSITIVE');
+  if (farm.length > 0) {
+    assert.ok(ribbon.includes('1. Deposit') && ribbon.includes('2. Weekly') && ribbon.includes('3. Exit:'), 'the playbook must show numbered concrete steps');
+    assert.ok(ribbon.includes('Cost ') && ribbon.includes('hurdle'), 'the playbook must show cost breakdown and T-bill hurdle');
+  }
+});

@@ -235,12 +235,17 @@
   // The farm rule, stated at the reader's settings: the three gates the
   // verdict applies. The ribbon and the table read the same arithmetic.
   function farmRuleText() {
-    return 'Rule: ' + fmtMoney0(state.deposit) + ' · ' + state.drop.toFixed(1) + '% drop · ' + state.horizon +
-      'd · FARM = net ≥ $' + M.farmThreshold + ', net ≥ ' + M.farmRatio + '× cost, $/h > hurdle (gas+swaps, time costed)';
+    return 'Rule: ' + fmtMoney0(state.deposit) + ' · ' + state.drop.toFixed(1) + '% · ' + state.horizon +
+      'd · net ≥ $' + M.farmThreshold + ', ≥ ' + M.farmRatio + '× cost, $/h > hurdle';
   }
-  // The ribbon above the table: the top FARM calls at the reader's settings
-  // and the rule they answer to. Both are painted from the same scenario the
-  // table and the cover tile use, so the ribbon cannot contradict them.
+  function shortChain(ch) {
+    var s = String(ch || '').trim();
+    var m = { Ethereum: 'ETH', Arbitrum: 'ARB', Optimism: 'OP', Solana: 'SOL', Polygon: 'POL', Avalanche: 'AVAX', Binance: 'BSC', Bitcoin: 'BTC', Starknet: 'STRK', 'Hyperliquid L1': 'HYPE', Hyperliquid: 'HYPE', Base: 'BASE' };
+    return m[s] || s;
+  }
+  // The ribbon above the table: the top FARM calls at the reader's settings,
+  // the rule they answer to, and the #1 protocol's executable playbook. Both
+  // are painted from the same scenario the table and the cover tile use.
   function paintFarmRibbon() {
     var calls = [];
     DATA.rows.forEach(function (r) {
@@ -251,7 +256,7 @@
     calls.sort(function (a, b) { return b.s.perHour - a.s.perHour || a.row.rank - b.row.rank; });
     var el = document.getElementById('tfr-calls');
     if (el) {
-      el.innerHTML = calls.slice(0, 3).map(function (c) {
+      el.innerHTML = calls.length === 0 ? '<span class="muted">none at these settings</span>' : calls.slice(0, 3).map(function (c) {
         var title = c.row.name + ' — ' + (c.row.category || 'uncategorised') + ' — net of fees ' +
           fmtSigned(c.s.net) + ', ' + fmtPerHour(c.s.perHour) + ', ' + c.s.hold + '-day hold. Open the protocol.';
         return '<a class="tfr-call" data-slug="' + esc(c.row.slug) + '" href="#/proto/' + esc(c.row.slug) + '" title="' + esc(title) + '">#' +
@@ -260,6 +265,29 @@
     }
     var rule = document.getElementById('tfr-rule');
     if (rule) rule.textContent = farmRuleText();
+    var play = document.getElementById('tfr-play');
+    if (play) {
+      if (calls.length === 0) {
+        play.innerHTML = '<span class="tfr-pb-tag">#1 Playbook</span> No row clears all FARM gates at these settings — raise drop-share or deposit.';
+      } else {
+        var top = calls[0];
+        var r1 = top.row;
+        var s1 = top.s;
+        var ch1 = shortChain((r1.chains && r1.chains[0]) || 'ETH') || 'main';
+        var mech1 = r1.mechanism || 'deposit';
+        var hrs1 = ((r1.farm.handsOnMinutes || 0) / 60).toFixed(1);
+        var gas1 = r1.farm.gasTotal || 0;
+        var swap1 = Math.max(0, s1.cost - gas1);
+        var opp1 = state.deposit * (M.oppRate || 0) * s1.hold / 365;
+        play.innerHTML = '<span class="tfr-pb-tag">#1 Playbook</span> ' +
+          '<a class="tfr-pb-link" data-slug="' + esc(r1.slug) + '" href="#/proto/' + esc(r1.slug) + '">' + esc(r1.name) + '</a>: ' +
+          '1. Deposit ' + fmtMoney0(state.deposit) + ' (' + esc(mech1) + ', ' + esc(ch1) + ') → ' +
+          '2. Weekly ×12w, ' + s1.hold + 'd → ' +
+          '3. Exit: TGE or −50% TVL · ' +
+          'Cost ' + fmtUsd2(s1.cost) + ' (' + fmtUsd2(gas1) + ' gas + ' + fmtUsd2(swap1) + ' swap; opp ' + fmtUsd2(opp1) + ') · ' +
+          hrs1 + 'h · Net ' + fmtSigned(s1.net) + ' · ' + fmtPerHour(s1.perHour) + ' vs ' + fmtPerHour(s1.hurdle) + ' hurdle';
+      }
+    }
   }
   // Paint the verdict counts (the filter bar) and the cover's farm tile from
   // one computation, then check that the two on-screen numbers agree.
